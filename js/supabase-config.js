@@ -1,6 +1,6 @@
 // Supabase Configuration
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://wmpvckbtixysxqkttdje.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndtcHZja2J0aXh5c3hxa3R0ZGplIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5NjY0NDksImV4cCI6MjA5MTU0MjQ0OX0.pBfYMVzprjT-AtF_79ehnfCFimQzEkCJmDVblrEijmA';
 
 // DB objesini en başta tanımla ki "not defined" hatası vermesin
 window.db = {};
@@ -9,15 +9,93 @@ window.db = {};
 let supabase;
 
 function initializeSupabase() {
-    if (typeof window.supabase !== 'undefined') {
-        const { createClient } = window.supabase;
-        supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        window.supabaseClient = supabase;
-        setupDbHelpers();
-        console.log('✅ Supabase bağlantısı hazır');
+    const isPlaceholder = SUPABASE_URL.includes('YOUR_SUPABASE_URL') || SUPABASE_ANON_KEY.includes('YOUR_SUPABASE_ANON_KEY');
+    
+    if (typeof window.supabase !== 'undefined' && !isPlaceholder) {
+        try {
+            const { createClient } = window.supabase;
+            supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            window.supabaseClient = supabase;
+            setupDbHelpers();
+            console.log('✅ Supabase bağlantısı hazır');
+        } catch (e) {
+            console.error('❌ Supabase başlatma hatası, Demo Modu aktif:', e);
+            setupMockDbHelpers();
+        }
     } else {
-        console.error('❌ Supabase SDK yüklenemedi! 2 saniye sonra tekrar denenecek...');
-        setTimeout(initializeSupabase, 2000);
+        const reason = isPlaceholder ? 'Anahtarlar girilmemiş' : 'Supabase SDK yüklenemedi';
+        console.warn(`⚠️ ${reason}. Demo Modu (Local Storage) başlatılıyor...`);
+        setupMockDbHelpers();
+    }
+}
+
+function setupMockDbHelpers() {
+    console.log('🚀 Demo Modu: Veriler tarayıcı hafızasına (localStorage) kaydedilecek.');
+    
+    // Mock verileri yükle
+    const getStorage = (key) => JSON.parse(localStorage.getItem(key) || '[]');
+    const setStorage = (key, val) => localStorage.setItem(key, JSON.stringify(val));
+
+    Object.assign(window.db, {
+        async getArizalar() {
+            return getStorage('mock_arizalar');
+        },
+        async addAriza(ariza) {
+            const list = getStorage('mock_arizalar');
+            const newAriza = { ...ariza, id: 'demo-' + Math.random().toString(36).substr(2, 9) };
+            list.unshift(newAriza);
+            setStorage('mock_arizalar', list);
+            return newAriza;
+        },
+        async updateAriza(id, updates) {
+            const list = getStorage('mock_arizalar');
+            const index = list.findIndex(a => a.id === id);
+            if (index !== -1) {
+                list[index] = { ...list[index], ...updates };
+                setStorage('mock_arizalar', list);
+                return list[index];
+            }
+        },
+        async deleteAriza(id) {
+            const list = getStorage('mock_arizalar').filter(a => a.id !== id);
+            setStorage('mock_arizalar', list);
+        },
+        async getMudurlukler() {
+            let list = getStorage('mock_mudurlukler');
+            if (list.length === 0) {
+                list = [{id: '1', name: 'ÖRNEK MÜDÜRLÜK (DEMO)'}];
+                setStorage('mock_mudurlukler', list);
+            }
+            return list;
+        },
+        async getCalisanlar() {
+            let list = getStorage('mock_calisanlar');
+            if (list.length === 0) {
+                list = [{id: '1', name: 'Örnek Personel'}];
+                setStorage('mock_calisanlar', list);
+            }
+            return list;
+        },
+        async getTeknisyenler() {
+            return [{id: '1', name: 'Demo Teknisyen'}];
+        },
+        async logFailedLogin() {},
+        async getFailedLogins() { return []; }
+    });
+
+    // Başlangıç verileri
+    const initialArizalar = getStorage('mock_arizalar');
+    if (initialArizalar.length === 0) {
+        setStorage('mock_arizalar', [{
+            id: 'demo-1',
+            birim: 'BİLGİ İŞLEM (DEMO)',
+            cihazTuru: 'Bilgisayar',
+            arizaTuru: 'Yazılım',
+            aciklama: 'Bu bir demo kaydıdır. Veritabanı bağlı olmadığında görünür.',
+            durum: 'beklemede',
+            tarih: new Date().toLocaleDateString('tr-TR'),
+            timestamp: Date.now()
+        }]);
     }
 }
 
