@@ -269,16 +269,9 @@ loginForm.addEventListener('submit', async (e) => {
         }
     }
     
-    // Admin kontrolü
-    if (username === 'admin' && password === 'admin123') {
-        if (rememberMe) {
-            safeLocalStorageSet('rememberedUser', 'true');
-            safeLocalStorageSet('isAdmin', 'true');
-        } else {
-            localStorage.removeItem('rememberedUser');
-            localStorage.removeItem('isAdmin');
-        }
-        localStorage.setItem('isAdmin', 'true');
+    // Login işlemi
+    try {
+        const result = await authManager.login(username, password, rememberMe);
         
         // Başarılı giriş - rate limiter'ı sıfırla
         if (typeof window.securityUtils !== 'undefined') {
@@ -287,25 +280,13 @@ loginForm.addEventListener('submit', async (e) => {
         }
         
         showMainApp();
-        document.getElementById('admin-link').style.display = 'inline-block';
-        showToast('Admin olarak giriş yapıldı', 'success');
-    } else if (username === 'dosemealti123' && password === 'dosemealti123') {
-        if (rememberMe) {
-            safeLocalStorageSet('rememberedUser', 'true');
+        if (result.role === 'admin') {
+            document.getElementById('admin-link').style.display = 'inline-block';
+            showToast('Admin olarak giriş yapıldı', 'success');
         } else {
-            localStorage.removeItem('rememberedUser');
+            showToast('Giriş başarılı', 'success');
         }
-        localStorage.removeItem('isAdmin');
-        
-        // Başarılı giriş - rate limiter'ı sıfırla
-        if (typeof window.securityUtils !== 'undefined') {
-            const fingerprint = await window.securityUtils.failedLoginTracker.generateFingerprint();
-            window.securityUtils.loginLimiter.reset(fingerprint);
-        }
-        
-        showMainApp();
-        showToast('Giriş başarılı', 'success');
-    } else {
+    } catch (error) {
         // Başarısız giriş - kaydet
         if (typeof window.securityUtils !== 'undefined') {
             const result = await window.securityUtils.failedLoginTracker.logFailedAttempt(username, password);
@@ -329,7 +310,7 @@ loginForm.addEventListener('submit', async (e) => {
         loginForm.querySelector('button').disabled = true;
         setTimeout(() => {
             loginForm.querySelector('button').disabled = false;
-        }, 2000); // 2 saniye bekleme süresi
+        }, 2000);
     }
 });
 
@@ -343,14 +324,8 @@ document.getElementById('password')?.addEventListener('input', function() {
 });
 
 // Logout
-logoutBtn.addEventListener('click', () => {
-    localStorage.removeItem('rememberedUser');
-    localStorage.removeItem('isAdmin');
-    loginScreen.style.display = 'flex';
-    mainApp.style.display = 'none';
-    fabBtn.style.display = 'none';
-    document.getElementById('admin-link').style.display = 'none';
-    loginForm.reset();
+logoutBtn.addEventListener('click', async () => {
+    await authManager.logout();
 });
 
 function showMainApp() {
