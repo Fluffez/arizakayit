@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: https:; font-src 'self' data:;">
+    <title>Arıza Takip Sistemi - Bilgi İşlem</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Page Logo - Top Right -->
+    <div class="page-logo">
+        <img src="images/logo.png" alt="Arıza Takip Sistemi Logo">
+    </div>
+    
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-box">
+            <div class="login-avatar">
+                <div class="avatar-circle" id="mascot">
+                    <!-- Maskot SVG - Sevimli Panda -->
+                    <svg viewBox="0 0 200 200" class="mascot-svg">
+                        <!-- Kafa (Beyaz) -->
+                        <circle cx="100" cy="100" r="70" fill="white"/>
+                        
+                        <!-- Sol Kulak (Siyah) -->
+                        <circle cx="60" cy="60" r="25" fill="#2d3748"/>
+                        
+                        <!-- Sağ Kulak (Siyah) -->
+                        <circle cx="140" cy="60" r="25" fill="#2d3748"/>
+                        
+                        <!-- Sol Göz Çevresi (Siyah) -->
+                        <ellipse cx="75" cy="90" rx="20" ry="25" fill="#2d3748"/>
+                        
+                        <!-- Sağ Göz Çevresi (Siyah) -->
+                        <ellipse cx="125" cy="90" rx="20" ry="25" fill="#2d3748"/>
+                        
+                        <!-- Sol Göz (Normal - Beyaz) -->
+                        <g id="left-eye-normal">
+                            <ellipse cx="75" cy="90" rx="10" ry="15" fill="white"/>
+                            <circle cx="75" cy="92" r="6" fill="#2d3748"/>
+                            <circle cx="77" cy="90" r="2" fill="white"/>
+                        </g>
+                        
+                        <!-- Sağ Göz (Normal - Beyaz) -->
+                        <g id="right-eye-normal">
+                            <ellipse cx="125" cy="90" rx="10" ry="15" fill="white"/>
+                            <circle cx="125" cy="92" r="6" fill="#2d3748"/>
+                            <circle cx="127" cy="90" r="2" fill="white"/>
+                        </g>
+                        
+                        <!-- Sol Göz (Kapalı) -->
+                        <g id="left-eye-closed" style="display: none;">
+                            <path d="M 65 90 Q 75 85 85 90" stroke="#2d3748" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        </g>
+                        
+                        <!-- Sağ Göz (Kapalı) -->
+                        <g id="right-eye-closed" style="display: none;">
+                            <path d="M 115 90 Q 125 85 135 90" stroke="#2d3748" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        </g>
+                        
+                        <!-- Burun -->
+                        <ellipse cx="100" cy="110" rx="8" ry="6" fill="#2d3748"/>
+                        
+                        <!-- Ağız -->
+                        <path d="M 100 110 L 100 120" stroke="#2d3748" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M 80 125 Q 100 135 120 125" stroke="#2d3748" stroke-width="3" fill="none" stroke-linecap="round"/>
+                        
+                        <!-- Sol Pati (Siyah) -->
+                        <g id="left-hand" class="hand">
+                            <circle cx="40" cy="140" r="20" fill="#2d3748"/>
+                            <circle cx="35" cy="135" r="6" fill="#4a5568"/>
+                            <circle cx="45" cy="133" r="6" fill="#4a5568"/>
+                            <circle cx="35" cy="145" r="6" fill="#4a5568"/>
+                        </g>
+                        
+                        <!-- Sağ Pati (Siyah) -->
+                        <g id="right-hand" class="hand">
+                            <circle cx="160" cy="140" r="20" fill="#2d3748"/>
+                            <circle cx="155" cy="133" r="6" fill="#4a5568"/>
+                            <circle cx="165" cy="135" r="6" fill="#4a5568"/>
+                            <circle cx="165" cy="145" r="6" fill="#4a5568"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="login-header">
+                <h1>Arıza Takip Sistemi</h1>
+                <p>Bilgi İşlem Arıza Kayıt Sistemi</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Kullanıcı Adı</label>
+                    <input type="text" id="username" placeholder="Kullanıcı adınızı girin" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Şifre</label>
+                    <div class="password-input">
+                        <input type="password" id="password" placeholder="Şifrenizi girin" autocomplete="current-password">
+                        <div id="caps-lock-warning" class="caps-lock-warning" style="display: none;" title="Caps Lock açık">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                                <line x1="12" y1="9" x2="12" y2="13"></line>
+                                <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="remember-me">
+                        <span class="checkmark"></span>
+                        <span>Beni Hatırla</span>
+                    </label>
+                </div>
+                <button type="submit" class="btn-login">Giriş Yap</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="main-app" style="display: none;">
+        <div class="container">
+            <header>
+                <div class="header-content">
+                    <div>
+                        <h1>Arıza Takip Sistemi</h1>
+                        <h2>Bilgi İşlem Yapılanlar Kayıt Sistemi</h2>
+                    </div>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <a href="admin.html" class="btn-secondary" id="admin-link" style="display: none;">⚙️ Admin</a>
+                        <button id="logout-btn" class="btn-logout">Çıkış</button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- İstatistikler -->
+            <div class="stats-section">
+                <div class="stat-card">
+                    <div class="stat-icon">📊</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="stat-toplam">0</div>
+                        <div class="stat-label">Toplam</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="stat-beklemede">0</div>
+                        <div class="stat-label">Beklemede</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔧</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="stat-devam">0</div>
+                        <div class="stat-label">Devam Ediyor</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-info">
+                        <div class="stat-value" id="stat-tamamlandi">0</div>
+                        <div class="stat-label">Tamamlandı</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <div class="filter-group">
+                    <input type="text" id="arama-input" placeholder="🔍 Ara (müdürlük, talep eden, açıklama...)">
+                    
+                    <select id="durum-filtre">
+                        <option value="tumu">Tümü</option>
+                        <option value="beklemede">Beklemede</option>
+                        <option value="devam-ediyor">Devam Ediyor</option>
+                        <option value="tamamlandi">Tamamlandı</option>
+                    </select>
+
+                    <select id="tarih-filtre">
+                        <option value="tumu">Tüm Zamanlar</option>
+                        <option value="bugun">Bugün</option>
+                        <option value="bu-hafta">Bu Hafta</option>
+                        <option value="bu-ay">Bu Ay</option>
+                    </select>
+
+                    <button id="excel-export" class="btn-export">📥 Excel</button>
+                    <button id="pdf-export" class="btn-export">📄 PDF</button>
+                    <button id="report-btn" class="btn-export">📊 Raporlar</button>
+                    <button id="dark-mode-toggle" class="btn-export">🌙</button>
+                </div>
+            </div>
+
+            <!-- Raporlar Modal -->
+            <div id="report-modal" class="modal">
+                <div class="modal-content" style="max-width: 900px;">
+                    <div class="modal-header">
+                        <h3>📊 Raporlar ve İstatistikler</h3>
+                        <button id="close-report-btn" class="close-btn">&times;</button>
+                    </div>
+                    
+                    <div class="report-tabs">
+                        <button class="tab-btn active" data-tab="charts">Grafikler</button>
+                        <button class="tab-btn" data-tab="stats">Detaylı İstatistikler</button>
+                    </div>
+
+                    <div class="tab-content active" id="charts-tab">
+                        <div class="charts-grid">
+                            <div class="chart-container">
+                                <h4>Müdürlüklere Göre Arıza Dağılımı</h4>
+                                <canvas id="mudurluk-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Durum Dağılımı</h4>
+                                <canvas id="durum-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <h4>Cihaz Türü Dağılımı</h4>
+                                <canvas id="cihaz-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="stats-tab">
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <h4>Ortalama Çözüm Süresi</h4>
+                                <div class="stat-big" id="avg-time">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Bu Hafta</h4>
+                                <div class="stat-big" id="week-count">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Bu Ay</h4>
+                                <div class="stat-big" id="month-count">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <h4>Tamamlanma Oranı</h4>
+                                <div class="stat-big" id="completion-rate">-</div>
+                            </div>
+                        </div>
+                        <div id="top-mudurlukler" class="top-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ariza-listesi" class="ariza-listesi">
+                <div class="loading">Yükleniyor...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button id="fab-btn" class="fab-button" style="display: none;">+</button>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Eski Confirmation Modal kaldırıldı - yeni modal aşağıda -->
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Yeni Arıza Kaydı</h3>
+                <button id="close-btn" class="close-btn">&times;</button>
+            </div>
+            <form id="ariza-form" novalidate>
+                <div class="form-group">
+                    <label for="birim">Müdürlük *</label>
+                    <input type="text" id="birim" required placeholder="Müdürlük adı yazın..." autocomplete="off">
+                    <div id="birim-suggestions" class="suggestions"></div>
+                    <small class="error-message" id="birim-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="cihaz-turu">Cihaz Türü *</label>
+                    <select id="cihaz-turu" required>
+                        <option value="">Seçiniz...</option>
+                        <option value="Bilgisayar">Bilgisayar</option>
+                        <option value="Yazıcı">Yazıcı</option>
+                        <option value="Tarayıcı">Tarayıcı</option>
+                        <option value="Ağ Cihazı">Ağ Cihazı</option>
+                        <option value="Telefon">Telefon</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                    <small class="error-message" id="cihaz-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="ariza-turu">Arıza Türü *</label>
+                    <select id="ariza-turu" required>
+                        <option value="">Seçiniz...</option>
+                        <option value="Donanım">Donanım</option>
+                        <option value="Yazılım">Yazılım</option>
+                        <option value="Ağ">Ağ</option>
+                        <option value="Kullanıcı Hatası">Kullanıcı Hatası</option>
+                    </select>
+                    <small class="error-message" id="ariza-turu-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="talep-eden">Talep Eden *</label>
+                    <input type="text" id="talep-eden" required placeholder="Ad Soyad veya dahili numara" autocomplete="off">
+                    <div id="talep-suggestions" class="suggestions"></div>
+                    <small class="error-message" id="talep-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="aciklama">Arıza Açıklaması</label>
+                    <textarea id="aciklama" rows="3" placeholder="Arıza detaylarını giriniz..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="yapilan-isler">Yapılan İşler *</label>
+                    <textarea id="yapilan-isler" rows="3" required placeholder="Yapılan işlemleri giriniz..."></textarea>
+                    <small class="error-message" id="yapilan-error"></small>
+                </div>
+
+                <div class="form-group">
+                    <label for="atanan-kisi">Atanan Kişi (Opsiyonel)</label>
+                    <input type="text" id="atanan-kisi" placeholder="Teknisyen adı..." autocomplete="off">
+                    <div id="atanan-suggestions" class="suggestions"></div>
+                </div>
+
+                <button type="submit" class="btn-primary">Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Excel Export Filter Modal -->
+    <div id="excel-filter-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>📥 Excel'e Aktar</h3>
+                <button id="excel-filter-close" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body" style="padding: 20px;">
+                <div class="form-group">
+                    <label>Durum Filtresi</label>
+                    <select id="excel-durum-filter">
+                        <option value="tumu">Tümü</option>
+                        <option value="beklemede">Beklemede</option>
+                        <option value="devam-ediyor">Devam Ediyor</option>
+                        <option value="tamamlandi">Tamamlandı</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Tarih Aralığı</label>
+                    <select id="excel-tarih-filter">
+                        <option value="tumu">Tüm Zamanlar</option>
+                        <option value="bugun">Bugün</option>
+                        <option value="bu-hafta">Bu Hafta</option>
+                        <option value="bu-ay">Bu Ay</option>
+                        <option value="son-3-ay">Son 3 Ay</option>
+                        <option value="bu-yil">Bu Yıl</option>
+                        <option value="ozel">Özel Tarih Aralığı</option>
+                    </select>
+                </div>
+                
+                <div id="excel-custom-dates" style="display: none;">
+                    <div class="form-group">
+                        <label>Başlangıç Tarihi</label>
+                        <input type="date" id="excel-start-date" max="">
+                        <small style="color: #718096; font-size: 12px;">Opsiyonel - Boş bırakılabilir</small>
+                    </div>
+                    <div class="form-group">
+                        <label>Bitiş Tarihi</label>
+                        <input type="date" id="excel-end-date" max="">
+                        <small style="color: #718096; font-size: 12px;">Opsiyonel - Boş bırakılabilir</small>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f7fafc; border-radius: 8px;">
+                    <p style="margin: 0; font-size: 14px; color: #4a5568;">
+                        <strong id="excel-kayit-sayisi">0</strong> kayıt Excel'e aktarılacak
+                    </p>
+                    <p id="excel-tarih-bilgi" style="margin: 5px 0 0 0; font-size: 12px; color: #718096; display: none;"></p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; padding: 20px; border-top: 1px solid #e2e8f0;">
+                <button id="excel-filter-cancel" class="btn-secondary">İptal</button>
+                <button id="excel-filter-export" class="btn-primary">📥 İndir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal (Silme Onayı) -->
+    <div id="confirm-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>⚠️ Silme Onayı</h3>
+            </div>
+            <div class="modal-body">
+                <p style="text-align: center; margin: 20px 0;">Bu arıza kaydını silmek istediğinizden emin misiniz?</p>
+                <p style="text-align: center; color: #e53e3e; font-size: 14px;">Bu işlem geri alınamaz!</p>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; padding: 20px;">
+                <button id="confirm-cancel" class="btn-secondary">İptal</button>
+                <button id="confirm-delete" class="btn-danger">Sil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.3/dist/umd/supabase.js"></script>
+    
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- App Scripts -->
+    <script src="js/supabase-config.js"></script>
+    <script src="js/security.js"></script>
+    <script src="js/error-fixes.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app-login.js"></script>
+    <script src="js/features.js"></script>
+    <script src="js/reports.js"></script>
+</body>
+</html>
